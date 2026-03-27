@@ -1,0 +1,12 @@
+# Local overrides / secrets (keep out of Git)
+pillar/secrets.sls
+pillar/*-local.sls
+*.pem
+.env
+*.local.sls
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

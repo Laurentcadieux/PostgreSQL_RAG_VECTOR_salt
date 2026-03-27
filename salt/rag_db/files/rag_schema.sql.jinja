@@ -1,0 +1,28 @@
+-- Applied by Salt; safe to re-run (idempotent objects).
+SET search_path TO public;
+
+CREATE SCHEMA IF NOT EXISTS rag;
+
+SET search_path TO rag, public;
+
+CREATE TABLE IF NOT EXISTS rag.documents (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    source_uri text,
+    title text,
+    metadata jsonb DEFAULT '{}'::jsonb,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS rag.chunks (
+    id bigserial PRIMARY KEY,
+    document_id uuid NOT NULL REFERENCES rag.documents(id) ON DELETE CASCADE,
+    content text NOT NULL,
+    embedding vector({{ pillar.get('rag_db', {}).get('embedding_dimensions', 1536) }}),
+    chunk_index integer NOT NULL DEFAULT 0,
+    metadata jsonb DEFAULT '{}'::jsonb,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_chunks_document_id ON rag.chunks (document_id);
+
+COMMENT ON SCHEMA rag IS 'RAG tables managed by Salt (PostgreSQL + pgvector).';

@@ -1,0 +1,14 @@
+{%- set p = pillar.get('postgres', {}) -%}
+{%- set version = p.get('version', 16) | int -%}
+{%- set codename = p.get('pgdg_codename') or grains.get('oscodename') or grains.get('lsb_distrib_codename', 'jammy') -%}
+{# PGDG repo line uses distro codename + -pgdg main #}
+{%- set pgdg = {
+  'version': version,
+  'codename': codename,
+  'pkgs': [
+    'postgresql-' ~ version,
+    'postgresql-' ~ version ~ '-pgvector',
+    'postgresql-contrib-' ~ version,
+  ],
+} -%}
+{%- do pgdg.update({'service': 'postgresql'}) -%}
